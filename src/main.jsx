@@ -22,6 +22,7 @@ import Progress from './Progress/Progress.jsx';
 import AllEmployeeList from './AllEmployeeList/AllEmployeeList.jsx';
 import Payroll from './Payroll/Payroll.jsx';
 import NotFound from './NotFound/NotFound.jsx';
+import { ThemeProvider } from './ThemeContext/ThemeContext.jsx';
 
 const queryClient = new QueryClient();
 
@@ -63,10 +64,12 @@ const router = createBrowserRouter([
 
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
+   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <ThemeProvider> {/* ✅ Wrap your app with ThemeProvider */}
+          <RouterProvider router={router} />
+        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,

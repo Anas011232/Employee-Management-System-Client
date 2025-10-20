@@ -52,12 +52,12 @@ const Dashboard = () => {
         prev.map((msg) =>
           msg._id === id
             ? {
-              ...msg,
-              replies: [
-                ...(msg.replies || []),
-                { by: user.role, text: replyText, createdAt: new Date() },
-              ],
-            }
+                ...msg,
+                replies: [
+                  ...(msg.replies || []),
+                  { by: user.role, text: replyText, createdAt: new Date() },
+                ],
+              }
             : msg
         )
       );
@@ -66,6 +66,22 @@ const Dashboard = () => {
       console.error(err);
     }
   };
+
+  // Sidebar links based on role
+  const links = [
+    ...(user?.role === "Employee" || user?.role === "HR" || user?.role === "Admin"
+      ? [{ to: "/dashboard/work-sheet", label: "Work Sheet", icon: <FaClipboardList /> }]
+      : []),
+    ...(user?.role === "Employee" || user?.role === "HR" || user?.role === "Admin"
+      ? [{ to: "/dashboard/payment-history", label: "Payment History", icon: <FaMoneyCheckAlt /> }]
+      : []),
+    ...(user?.role === "HR" || user?.role === "Admin"
+      ? [{ to: "/dashboard/employee-list", label: "Employee List", icon: <FaUsers /> }]
+      : []),
+    ...(user?.role === "HR"
+      ? [{ to: "/dashboard/progress", label: "Progress", icon: <FaChartLine /> }]
+      : []),
+  ];
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-gray-100">
@@ -82,9 +98,7 @@ const Dashboard = () => {
             <FaUserCircle className="w-10 h-10 text-indigo-500 hover:scale-110 transition" />
           )}
           <div>
-            <p className="font-bold text-lg text-gray-700">
-              {user?.name || "User"}
-            </p>
+            <p className="font-bold text-lg text-gray-700">{user?.name || "User"}</p>
             <p className="text-sm text-gray-500">{user?.role || "Employee"}</p>
           </div>
         </div>
@@ -104,10 +118,12 @@ const Dashboard = () => {
           opacity: 1,
         }}
         transition={{ type: "spring", stiffness: 80 }}
-        className={`fixed md:static top-0 left-0 h-full md:h-auto z-40 w-64 bg-white shadow-lg flex flex-col transform md:translate-x-0 transition-transform duration-100 ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-          }`}
+        className={`fixed md:static top-0 left-0 h-full md:h-auto z-40 w-64 bg-white shadow-lg flex flex-col transform md:translate-x-0 transition-transform duration-200 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
       >
-        <div className="p-6 border-b hidden md:flex items-center gap-2">
+        {/* User Info */}
+        <div className="p-6 border-b flex items-center gap-2">
           {user?.photoURL ? (
             <img
               src={user?.photoURL}
@@ -118,73 +134,27 @@ const Dashboard = () => {
             <FaUserCircle className="w-10 h-10 text-indigo-500 hover:scale-110 transition" />
           )}
           <div>
-            <p className="font-bold text-xl text-gray-700">
-              {user?.name || "User"}
-            </p>
+            <p className="font-bold text-xl text-gray-700">{user?.name || "User"}</p>
             <p className="text-sm text-gray-500">{user?.role || "Employee"}</p>
           </div>
         </div>
 
+        {/* Navigation Links */}
         <nav className="flex-1 mt-4">
-          {/* Work Sheet */}
-          {(user?.role === "Employee" ||
-            user?.role === "HR" ||
-            user?.role === "Admin") && (
-              <NavLink
-                to="/dashboard/work-sheet"
-                className={({ isActive }) =>
-                  `flex items-center gap-3 p-4 text-gray-700 hover:bg-indigo-100 ${isActive ? "" : ""
-                  }`
-                }
-                onClick={() => setSidebarOpen(false)}
-              >
-                <FaClipboardList /> Work Sheet
-              </NavLink>
-            )}
-
-          {/* Payment History */}
-          {(user?.role === "Employee" ||
-            user?.role === "HR" ||
-            user?.role === "Admin") && (
-              <NavLink
-                to="/dashboard/payment-history"
-                className={({ isActive }) =>
-                  `flex items-center gap-3 p-4 text-gray-700 hover:bg-indigo-100 ${isActive ? "bg-indigo-100 font-semibold text-indigo-700" : ""
-                  }`
-                }
-                onClick={() => setSidebarOpen(false)}
-              >
-                <FaMoneyCheckAlt /> Payment History
-              </NavLink>
-            )}
-
-          {/* Employee List */}
-          {(user?.role === "HR" || user?.role === "Admin") && (
+          {links.map((link) => (
             <NavLink
-              to="/dashboard/employee-list"
+              key={link.to}
+              to={link.to}
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 p-4 text-gray-700 hover:bg-indigo-100 ${isActive ? "bg-indigo-100 font-semibold text-indigo-700" : ""
+                `flex items-center gap-3 p-4 text-gray-700 hover:bg-indigo-100 ${
+                  isActive ? "bg-indigo-100 font-semibold text-indigo-700" : ""
                 }`
               }
-              onClick={() => setSidebarOpen(false)}
             >
-              <FaUsers /> Employee List
+              {link.icon} {link.label}
             </NavLink>
-          )}
-
-          {/* Progress */}
-          {user?.role === "HR" && (
-            <NavLink
-              to="/dashboard/progress"
-              className={({ isActive }) =>
-                `flex items-center gap-3 p-4 text-gray-700 hover:bg-indigo-100 ${isActive ? "bg-indigo-100 font-semibold text-indigo-700" : ""
-                }`
-              }
-              onClick={() => setSidebarOpen(false)}
-            >
-              <FaChartLine /> Progress
-            </NavLink>
-          )}
+          ))}
         </nav>
       </motion.div>
 
@@ -198,8 +168,7 @@ const Dashboard = () => {
         >
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-indigo-700">
-              Welcome back,{" "}
-              <span className="text-indigo-900">{user?.name || "User"}</span>!
+              Welcome back, <span className="text-indigo-900">{user?.name || "User"}</span>!
             </h1>
             <p className="text-gray-600 mt-1">
               Here's what's happening in your workspace today.
@@ -228,56 +197,50 @@ const Dashboard = () => {
           <Outlet />
 
           {/* Messages Section for Admin/HR only */}
-          {(user?.role === "Admin" || user?.role === "HR") &&
-            isDashboardHome && (
-              <div className="mt-6">
-                <h2 className="text-xl font-bold mb-4">Messages</h2>
-                {loading && <p>Loading messages...</p>}
-                {messages?.length === 0 && !loading && (
-                  <p>No messages found.</p>
-                )}
-                {messages?.map((msg) => (
-                  <div
-                    key={msg._id}
-                    className="border p-4 rounded mb-3 bg-white"
-                  >
-                    <p>
-                      <strong>From:</strong> {msg.email}
-                    </p>
-                    <p>
-                      <strong>Message:</strong> {msg.message}
-                    </p>
-                    <div className="mt-2">
-                      <strong>Replies:</strong>
-                      {msg.replies?.length === 0 ? (
-                        <p className="text-sm text-gray-500">No replies yet.</p>
-                      ) : (
-                        msg.replies.map((r, i) => (
-                          <p key={i} className="text-sm text-gray-700">
-                            <strong>{r.by}:</strong> {r.text}
-                          </p>
-                        ))
-                      )}
-                    </div>
-                    <div className="mt-2 flex gap-2">
-                      <input
-                        type="text"
-                        value={replyText}
-                        onChange={(e) => setReplyText(e.target.value)}
-                        placeholder="Type reply..."
-                        className="p-2 border rounded flex-1"
-                      />
-                      <button
-                        onClick={() => handleReply(msg._id)}
-                        className="bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700"
-                      >
-                        Reply
-                      </button>
-                    </div>
+          {(user?.role === "Admin" || user?.role === "HR") && isDashboardHome && (
+            <div className="mt-6">
+              <h2 className="text-xl font-bold mb-4">Messages</h2>
+              {loading && <p>Loading messages...</p>}
+              {messages?.length === 0 && !loading && <p>No messages found.</p>}
+              {messages?.map((msg) => (
+                <div key={msg._id} className="border p-4 rounded mb-3 bg-white">
+                  <p>
+                    <strong>From:</strong> {msg.email}
+                  </p>
+                  <p>
+                    <strong>Message:</strong> {msg.message}
+                  </p>
+                  <div className="mt-2">
+                    <strong>Replies:</strong>
+                    {msg.replies?.length === 0 ? (
+                      <p className="text-sm text-gray-500">No replies yet.</p>
+                    ) : (
+                      msg.replies.map((r, i) => (
+                        <p key={i} className="text-sm text-gray-700">
+                          <strong>{r.by}:</strong> {r.text}
+                        </p>
+                      ))
+                    )}
                   </div>
-                ))}
-              </div>
-            )}
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      type="text"
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      placeholder="Type reply..."
+                      className="p-2 border rounded flex-1"
+                    />
+                    <button
+                      onClick={() => handleReply(msg._id)}
+                      className="bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700"
+                    >
+                      Reply
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </motion.div>
       </div>
     </div>

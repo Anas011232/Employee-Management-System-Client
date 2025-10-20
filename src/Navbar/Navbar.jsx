@@ -3,16 +3,30 @@ import { FaBars, FaTimes, FaUserCircle } from "react-icons/fa";
 import { Link, NavLink } from "react-router-dom";
 import { AuthContext } from "../Authentication/AuthContext";
 
+import { FaMoon, FaSun } from "react-icons/fa";
+import { ThemeContext } from "../ThemeContext/ThemeContext";
+
 const Navbar = () => {
   const { user, signOutUser } = useContext(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
   const [dropdown, setDropdown] = useState(false);
-
- 
+  const { darkMode, toggleTheme } = useContext(ThemeContext);
 
   // Default links
   const navLinks = (
     <>
+      <NavLink
+        to="/"
+        className={({ isActive }) =>
+          `px-4 py-2 rounded-lg transition ${
+            isActive
+              ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white"
+              : "hover:text-indigo-500"
+          }`
+        }
+      >
+        Home
+      </NavLink>
       <NavLink
         to="/dashboard"
         className={({ isActive }) =>
@@ -40,87 +54,17 @@ const Navbar = () => {
     </>
   );
 
-  // HR links
-  const hrLinks = user?.role === "HR" && (
-    <NavLink
-      to="/dashboard/employee-list"
-      className={({ isActive }) =>
-        `px-4 py-2 rounded-lg transition ${
-          isActive
-            ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white"
-            : "hover:text-indigo-500"
-        }`
-      }
-    >
-      Employee List
-    </NavLink>
-  );
 
-  // Employee links
-  const employeeLinks = user?.role === "employee" && (
-    <>
-      <NavLink
-        to="/dashboard/work-sheet"
-        className={({ isActive }) =>
-          `px-4 py-2 rounded-lg transition ${
-            isActive
-              ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white"
-              : "hover:text-indigo-500"
-          }`
-        }
-      >
-        Work Sheet
-      </NavLink>
-      <NavLink
-        to="/dashboard/payment-history"
-        className={({ isActive }) =>
-          `px-4 py-2 rounded-lg transition ${
-            isActive
-              ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white"
-              : "hover:text-indigo-500"
-          }`
-        }
-      >
-        Payment History
-      </NavLink>
-    </>
-  );
 
-  // Admin links
-  const adminLinks = user?.role === "Admin" && (
-    <>
-      <NavLink
-        to="/dashboard/all-employee-list"
-        className={({ isActive }) =>
-          `px-4 py-2 rounded-lg transition ${
-            isActive
-              ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white"
-              : "hover:text-indigo-500"
-          }`
-        }
-      >
-        All Employees
-      </NavLink>
-      <NavLink
-        to="/dashboard/payroll"
-        className={({ isActive }) =>
-          `px-4 py-2 rounded-lg transition ${
-            isActive
-              ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white"
-              : "hover:text-indigo-500"
-          }`
-        }
-      >
-        Payroll
-      </NavLink>
-    </>
-  );
+
+  
+ 
+  
 
   return (
-    
     <nav className="sticky top-0 z-50 bg-white shadow-md w-full">
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-        {/* Logo left-aligned */}
+        {/* Logo */}
         <Link
           to="/"
           className="flex items-center gap-2 text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent flex-shrink-0"
@@ -131,11 +75,8 @@ const Navbar = () => {
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-4 flex-grow justify-end">
           {navLinks}
-          {hrLinks}
-          {employeeLinks}
-          {adminLinks}
-
-          
+        
+         
 
           {!user ? (
             <div className="flex gap-2 ml-4">
@@ -181,6 +122,14 @@ const Navbar = () => {
               )}
             </div>
           )}
+          
+     <button
+  onClick={toggleTheme}
+  className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+>
+  {darkMode ? <FaSun /> : <FaMoon />}
+</button>
+
         </div>
 
         {/* Mobile Menu Button */}
@@ -196,10 +145,7 @@ const Navbar = () => {
       {isOpen && (
         <div className="md:hidden bg-white border-t shadow-lg p-4 flex flex-col gap-4 animate-slideDown">
           {navLinks}
-          {hrLinks}
-          {employeeLinks}
-          {adminLinks}
-
+       
           {!user ? (
             <>
               <Link
